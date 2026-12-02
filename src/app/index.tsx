@@ -1,27 +1,40 @@
 
 import React from 'react';
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import {Link} from 'expo-router'
-import Logo from '../../assets/images/images (1).jpg';
+import { ThemedView } from '@/components/themed-view';
+import ThemedLogo from '@/components/themedlogo';
+import Spacer from '@/components/spacer';
+import ThemedText from '@/components/themed-text';
 
-
-const Home = () => {
+function Home() {
   return (
-    <View style={styles.container}>
-      <Image source={Logo} style={styles.img} />
+    <ThemedView style={styles.container}>
+      
+      <ThemedLogo  />
+      <Spacer height={10}/>
 
-      <Text style={[styles.title, { color: 'purple' }]}>The Number 1</Text>
+      <ThemedText style={styles.title} type="title">
+        The Number 1
+        </ThemedText>
 
-      <Text style={{ marginTop: 10, marginBottom: 30 }}>
+      <ThemedText style={{ marginTop: 10, marginBottom: 30 }}>
         Reading List App
-      </Text>
-      <Link href="/about" style={styles.link}> About Page</Link>
-      <Link href="/contact" style={styles.link}> Contact page</Link>
-     
-     
-    </View>
+      </ThemedText>
+      <Link href="/login" style={styles.link}> 
+      <ThemedText>Login page </ThemedText>
+      </Link>
+      <Link href="/register" style={styles.link}>
+      <ThemedText>Register Page </ThemedText>
+       </Link>
+       <Link href="/profile" style={styles.link}>
+      <ThemedText>profile Page </ThemedText>
+       </Link>
+
+
+    </ThemedView>
   );
-};
+}
 
 export default Home;
 
