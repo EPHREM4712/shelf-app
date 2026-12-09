@@ -2,6 +2,7 @@
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Tabs } from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
+import UserOnly from '@/components/Useronly';
 
 const colors = {
   light: {
@@ -23,6 +24,7 @@ const DashboardLayout = () => {
   const theme = colors[colorScheme ?? 'light'] ?? colors.light;
 
   return (
+    <UserOnly>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -41,6 +43,7 @@ const DashboardLayout = () => {
       <Tabs.Screen name="create" options={{ title: 'Create', tabBarIcon: ({focused}) => <Ionicons name={focused ? 'add' : 'add-outline'} size={24} /> }} />
      
     </Tabs>
+    </UserOnly>
   );
 };
 

@@ -1,5 +1,5 @@
 
-import { createContext, useState, useContext, type ReactNode } from 'react';
+import { createContext, useState, useContext, type ReactNode, useEffect } from 'react';
 import { account } from '../lib/appwrite';
 import { ID } from 'react-native-appwrite';
 
@@ -7,6 +7,7 @@ type User = Awaited<ReturnType<typeof account.get>>;
 
 type UserContextType = {
   user: User | null;
+  authchecked: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -16,18 +17,20 @@ export const UserContext = createContext<UserContextType | null>(null);
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [authchecked, setauthchecked] = useState(false);
 
   async function login(email: string, password: string) {
-    try {
-      await account.createEmailPasswordSession(email, password);
+  try {
+    await account.createEmailPasswordSession(email, password);
 
-      const response = await account.get();
-      setUser(response);
-    } catch (error) {
-      console.log(error instanceof Error ? error.message : String(error));
-      throw error;
-    }
+    const response = await account.get();
+    setUser(response);
+
+  } catch (error) {
+    console.log(error instanceof Error ? error.message : String(error));
+    throw error;
   }
+}
 
   async function register(email: string, password: string) {
     try {
@@ -48,8 +51,24 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function getInitalUserValue() {
+    try {
+      const response = await account.get()
+      setUser(response)
+
+    }catch (error) {
+      setUser(null)
+    }finally {
+      setauthchecked(true)
+    }
+  }
+  useEffect(() => {
+    getInitalUserValue()
+
+  }, [])
+
   return (
-    <UserContext.Provider value={{ user, login, register, logout }}>
+    <UserContext.Provider value={{ user, login, register, logout, authchecked }}>
       {children}
     </UserContext.Provider>
   );

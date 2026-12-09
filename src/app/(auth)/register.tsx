@@ -11,21 +11,35 @@ import { useUser } from '../../../hooks/useUser';
 const Register = () => {
    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState<string | null>(null);
 
     const {  register } = useUser();
 
-    const handleSubmit = async () => {
-       try {
-             await (register as (email: string, password: string) => Promise<unknown>)(email, password)
-          
-           } catch (error) {
-       
-          
-         }
-    }
-  
-  
+   const handleSubmit = async () => {
+  setError(null);
 
+  const cleanEmail = email.trim();
+
+  if (!cleanEmail || !password) {
+    setError('Please enter your email and password.');
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    setError('Please enter a valid email address.');
+    return;
+  }
+
+  try {
+    await register(cleanEmail, password);
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : 'Something went wrong. Please try again.'
+    );
+  }
+}; 
   return (
     <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
       <ThemedView style={styles.container}>
@@ -52,6 +66,13 @@ const Register = () => {
         />
 
         <ThemeButton title="Register" onPress={handleSubmit} />
+        <Spacer/>
+      {error && (
+  <ThemedText style={styles.error}>
+    {error}
+  </ThemedText>
+)}
+
 
         <Spacer height={100} />
 
@@ -79,4 +100,13 @@ const styles = StyleSheet.create({
   link: {
     textAlign: 'center',
   },
+   error: {
+    color: '#b42318',
+    padding: 10,
+    backgroundColor: '#f5c1c8',
+    borderWidth: 1,
+    borderRadius: 5,
+    marginHorizontal: 18
+
+  }
 });
